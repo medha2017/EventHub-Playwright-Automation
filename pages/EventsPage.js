@@ -9,6 +9,8 @@ class EventsPage{
         
         this.dropdowns = page.locator('select');
         this.eventCard = page.locator('#event-card');
+        this.bookNow = page.locator('#book-now-btn');
+        
        
     }
 
@@ -49,6 +51,19 @@ class EventsPage{
         await this.dropdowns.nth(1).selectOption('');
         await this.eventCard.first().waitFor({ state: 'visible' });
     }
+
+    //Click Booknow
+    async clickBookNow(bookingDataSet){
+        const card = this.eventCard.filter({ hasText: bookingDataSet.title });
+        const bookNow = card.getByTestId('book-now-btn');
+
+        await bookNow.evaluate(el =>
+        el.scrollIntoView({ block: 'center', inline: 'nearest' })
+        );
+        await this.bookNow.click();
+        
+    }
+
 
     //Get Events displayed on the page 
     async valiateEventsOnPage(count){

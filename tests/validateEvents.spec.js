@@ -59,4 +59,7 @@ test('Validate Events Page', async({page}) => {
     //.expect(cityEvents).toEqual(["World Tech Summit"]);
     //...............console.log(eventsPage.eventCard.first().locator('span').first().textContent());
 
+
+   
+
 })

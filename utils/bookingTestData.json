@@ -6,5 +6,6 @@
     "customerEmail":"fgg@gf.com",
     "customerPhone":"647475675768",
     "totalPaid":"$600",
-    "refundText":"Not eligible for refund. Group bookings (2 tickets) are non-refundable."
+    "refundText":"Not eligible for refund. Group bookings (2 tickets) are non-refundable.",
+    "tickets": "2"
 }

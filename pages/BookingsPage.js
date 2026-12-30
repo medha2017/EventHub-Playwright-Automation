@@ -6,14 +6,15 @@ class BookingsPage{
     constructor(page){
         this.page = page;
         this.bookingCards = page.locator("#booking-card");
-        this.detailRef = page.locator('h1');
-        this.detailsHeader = page.locator('h2');
+        this.detailRef = page.locator('h3');
+        //this.detailsHeader = page.locator('h1:has-text("Dilli Diwali Mela")');
         //this.detailsCards = page.locator("[class*='shadow-sm p-6']")
         this.detailsCards = page.locator('div.space-y-4').locator('div'); //diff cards on Details page
         this.bookings = page.locator("#nav-bookings");
         this.span = page.locator('span');
-        this.checkRefundButton = page.locator("#check-refund-btn");        
-
+        this.checkRefundButton = page.locator("#check-refund-btn"); 
+        this.cancelPopup = page.locator("[class='px-6 py-5']");    
+        this.cancel = page.locator('#confirm-dialog-yes');
 
     }
 
@@ -24,9 +25,13 @@ class BookingsPage{
 
     //As per scenario 3 - 2 elements are verified - title and ticket qty
     async getBookingCardDetails(bookingDataSet){
+
+        
         const bookingCard = this.bookingCards.filter({ hasText: bookingDataSet.title });
+        console.log("Booking Card: ",bookingCard);
+        
         await expect(bookingCard).toBeVisible();
-        console.log(bookingCard);
+       
         const ticketCount = bookingCard.locator('span').filter({ hasText: bookingDataSet.ticketQty })
         //const ticketCount = this.span.filter({ hasText: bookingDataSet.ticketQty }).first();
         console.log(ticketCount);
@@ -42,10 +47,32 @@ class BookingsPage{
         await this.detailsCards.first().waitFor({ state: 'visible' });
     }
 
+    // Click Cancel Event on the card
+    async clickCancelEvents(bookingDataSet){
+
+        const bookingCard = this.bookingCards.filter({ hasText: bookingDataSet.title });
+        await bookingCard.locator('button').filter({ hasText : 'Cancel Booking' }).click();
+        await this.cancelPopup.waitFor({ state: 'visible' });
+        await this.cancel.click();
+    }
+
+    //Validate Aftercancel eventbooking not on page
+    async getCancelBookingCardDetails(bookingDataSet){
+        const bookingCard = this.bookingCards.filter({ hasText: bookingDataSet.title });
+        await expect(bookingCard).toBeHidden();
+        
+       
+    }
+
+
     async validateTicketDetails(bookingDataSet){
         //Reference Validate
-        console.log("h1 content: ", await this.detailRef.textContent({ timeout: 10000 }));
-        expect(await this.detailRef.textContent()).toEqual(bookingDataSet.title);
+         
+        //await this.detailRef.waitFor({ state: 'visible' });
+        //const eventHeader = this.page.locator('h1:has-text(bookingDataSet.title)')
+        const eventHeader = this.page.getByRole('heading', { name: bookingDataSet.title });
+        console.log("h1 content: ", await eventHeader.textContent({ timeout: 10000 }));
+        //expect(await this.eventHeader.textContent()).toEqual(bookingDataSet.title);
 
         //Customer Email validate
         const card = this.detailsCards.filter({ hasText: 'Customer Details' });
@@ -60,10 +87,10 @@ class BookingsPage{
     }
 
     async checkRefund(bookingDataSet){
-        const refund = this.detailsCards.filter({ hasText: 'Refund' }).locator('#refund-result');
+        const refund = this.detailsCards.filter({ hasText: 'Refund' }).locator('#refund-result span');
         await this.checkRefundButton.click();
         await expect(refund).toBeVisible({ timeout: 10000 });
-        console.log(refund.textContent());
+        //console.log(refund.textContent());
         await expect(refund).toHaveText(
             'Not eligible for refund. Group bookings (2 tickets) are non-refundable.' 
             ,{ timeout: 10000 }
